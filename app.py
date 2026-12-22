@@ -43,6 +43,10 @@ PAGE = """
 
   <h3>Total: ₹{{ total }}</h3>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script>
+  gsap.from(".box", { opacity: 0, y: 40, duration: 0.8 });
+</script>
 """
 
 def load():
