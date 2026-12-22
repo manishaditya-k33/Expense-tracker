@@ -1,6 +1,5 @@
 from flask import Flask, request, redirect, render_template_string
-import json
-import os
+import sqlite3
 
 app = Flask(__name__)
 
@@ -31,10 +30,10 @@ PAGE = """
   </form>
 
   <ul>
-    {% for name, amount in expenses %}
+    {% for id, name, amount in expenses %}
       <li>
         <span>{{ name }} - ₹{{ amount }}</span>
-        <form method="post" action="/delete/{{ loop.index0 }}">
+        <form method="post" action="/delete/{{ id }}">
           <button>Delete</button>
         </form>
       </li>
@@ -48,36 +47,31 @@ PAGE = """
   gsap.from(".box", { opacity: 0, y: 40, duration: 0.8 });
 </script>
 """
+def run(query, values=()):
+    con = sqlite3.connect("expenses.db")
+    rows = con.execute(query, values).fetchall()
+    con.commit()
+    con.close()
+    return rows
 
-def load():
-    if os.path.exists("expenses.json"):
-        with open("expenses.json") as f:
-            return json.load(f)
-    return []
-
-def save(expenses):
-    with open("expenses.json", "w") as f:
-        json.dump(expenses, f)
+run("""CREATE TABLE IF NOT EXISTS expenses
+       (id INTEGER PRIMARY KEY, name TEXT, amount REAL)""")
 
 @app.route("/")
 def home():
-    expenses = load()
-    total = sum(amount for name, amount in expenses)
+    expenses = run("SELECT id, name, amount FROM expenses")
+    total = sum(amount for id, name, amount in expenses)
     return render_template_string(PAGE, expenses=expenses, total=total)
 
 @app.route("/add", methods=["POST"])
 def add():
-    expenses = load()
-    expenses.append([request.form["name"], float(request.form["amount"])])
-    save(expenses)
+    run("INSERT INTO expenses (name, amount) VALUES (?, ?)",
+        (request.form["name"], float(request.form["amount"])))
     return redirect("/")
 
-@app.route("/delete/<int:position>", methods=["POST"])
-def delete(position):
-    expenses = load()
-    if position < len(expenses):
-        expenses.pop(position)
-        save(expenses)
+@app.route("/delete/<int:id>", methods=["POST"])
+def delete(id):
+    run("DELETE FROM expenses WHERE id = ?", (id,))
     return redirect("/")
 
 app.run(debug=True)
