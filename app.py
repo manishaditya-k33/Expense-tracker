@@ -15,7 +15,12 @@ PAGE = """
 
 <ul>
   {% for name, amount in expenses %}
-    <li>{{ name }} - {{ amount }}</li>
+    <li>
+      {{ name }} - {{ amount }}
+      <form method="post" action="/delete/{{ loop.index0 }}" style="display:inline">
+        <button>Delete</button>
+      </form>
+    </li>
   {% endfor %}
 </ul>
 
@@ -43,6 +48,14 @@ def add():
     expenses = load()
     expenses.append([request.form["name"], float(request.form["amount"])])
     save(expenses)
+    return redirect("/")
+
+@app.route("/delete/<int:position>", methods=["POST"])
+def delete(position):
+    expenses = load()
+    if position < len(expenses):
+        expenses.pop(position)
+        save(expenses)
     return redirect("/")
 
 app.run(debug=True)
