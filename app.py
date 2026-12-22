@@ -5,26 +5,44 @@ import os
 app = Flask(__name__)
 
 PAGE = """
-<h1>My Expense Tracker</h1>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f4f7; }
+  .box { max-width: 420px; margin: 40px auto; padding: 24px;
+         background: white; border-radius: 12px; }
+  input { width: 100%; padding: 10px; margin-bottom: 8px;
+          box-sizing: border-box; }
+  button { padding: 8px 14px; border: none; border-radius: 6px;
+           background: #2563eb; color: white; cursor: pointer; }
+  ul { padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center;
+       padding: 10px 0; border-bottom: 1px solid #ddd; }
+  li form { margin: 0; }
+  li button { background: #dc2626; }
+</style>
 
-<form method="post" action="/add">
-  <input name="name" placeholder="Expense name" required>
-  <input name="amount" type="number" step="any" placeholder="Amount" required>
-  <button>Add</button>
-</form>
+<div class="box">
+  <h1>My Expense Tracker</h1>
 
-<ul>
-  {% for name, amount in expenses %}
-    <li>
-      {{ name }} - {{ amount }}
-      <form method="post" action="/delete/{{ loop.index0 }}" style="display:inline">
-        <button>Delete</button>
-      </form>
-    </li>
-  {% endfor %}
-</ul>
+  <form method="post" action="/add">
+    <input name="name" placeholder="Expense name" required>
+    <input name="amount" type="number" step="any" placeholder="Amount" required>
+    <button>Add</button>
+  </form>
 
-<p>Total: {{ total }}</p>
+  <ul>
+    {% for name, amount in expenses %}
+      <li>
+        <span>{{ name }} - ₹{{ amount }}</span>
+        <form method="post" action="/delete/{{ loop.index0 }}">
+          <button>Delete</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Total: ₹{{ total }}</h3>
+</div>
 """
 
 def load():
