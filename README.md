@@ -9,3 +9,5 @@ A simple Python program to track expenses in the terminal.
 
 ## How to run
 python tracker.py
+pip install flask
+python app.py
