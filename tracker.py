@@ -1,4 +1,10 @@
-expenses = []  # each item is [name, amount]
+import json
+import os
+
+expenses = []
+if os.path.exists("expenses.json"):
+    with open("expenses.json") as f:
+        expenses = json.load(f)  # each item is [name, amount]
 
 while True:
     print("\n1. Add expense")
@@ -17,6 +23,8 @@ while True:
             print("Please enter a number")
             continue
         expenses.append([name, amount])
+        with open("expenses.json", "w") as f:
+            json.dump(expenses, f)
         print("Added")
 
     elif choice == "2":
@@ -46,6 +54,8 @@ while True:
 
         if number.isdigit() and 1 <= int(number) <= len(expenses):
             expenses.pop(int(number) - 1)
+            with open("expenses.json", "w") as f:
+                json.dump(expenses, f)
             print("Deleted")
         else:
             print("Invalid number")
