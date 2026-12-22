@@ -5,6 +5,7 @@ while True:
     print("2. Show expenses")
     print("3. Show total")
     print("4. Exit")
+    print("5. Delete")
 
     choice = input("Enter your choice: ")
 
@@ -33,6 +34,20 @@ while True:
     elif choice == "4":
         print("Bye!")
         break
+    elif choice == "5":
+        if not expenses:
+            print("No expenses to delete")
+            continue
 
+        for i, (name, amount) in enumerate(expenses, start=1):
+            print(i, name, "-", amount)
+
+        number = input("Which number to delete? ")
+
+        if number.isdigit() and 1 <= int(number) <= len(expenses):
+            expenses.pop(int(number) - 1)
+            print("Deleted")
+        else:
+            print("Invalid number")
     else:
         print("Invalid choice")
